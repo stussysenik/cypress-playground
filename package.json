@@ -1,0 +1,20 @@
+{
+  "name": "cypress-playground",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "serve": "npx serve . -p 3000",
+    "start": "npx serve . -p 3000 & sleep 2 && npx cypress open"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "axe-core": "^4.11.1",
+    "cypress": "^15.11.0",
+    "cypress-axe": "^1.7.0"
+  }
+}

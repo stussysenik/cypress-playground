@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cypress Playground</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b7280;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --danger: #dc2626;
+      --success: #059669;
+      --warning: #f59e0b;
+      --border: #e5e7eb;
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --radius: 12px;
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --primary: #818cf8;
+      --primary-hover: #6366f1;
+      --border: #334155;
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.3);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, var(--primary), #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-actions { display: flex; gap: 0.75rem; align-items: center; }
+
+    button {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all var(--transition);
+    }
+
+    .btn-primary {
+      background: #4338ca;
+      color: white;
+    }
+    .btn-primary:hover { background: #3730a3; transform: translateY(-1px); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    .btn-danger:hover { opacity: 0.9; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--border); }
+
+    #dark-mode-toggle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0;
+    }
+    #dark-mode-toggle:hover { background: var(--border); }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: box-shadow var(--transition), background var(--transition);
+    }
+    .card:hover { box-shadow: var(--shadow-lg); }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card h2 .badge {
+      font-size: 0.7rem;
+      background: #312e81;
+      color: #e0e7ff;
+      padding: 0.15rem 0.5rem;
+      border-radius: 99px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    [data-theme="dark"] .card h2 .badge {
+      background: #312e81;
+      color: #c7d2fe;
+    }
+
+    /* Counter */
+    #counter-display {
+      font-size: 3rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 1rem 0;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, var(--primary), #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .counter-controls {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-top: 0.75rem;
+    }
+
+    /* Todo */
+    .todo-input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    input[type="text"], input[type="password"], input[type="email"], input[type="search"] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.875rem;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color var(--transition);
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+
+    .todo-list {
+      list-style: none;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+      animation: slideIn 0.2s ease;
+    }
+
+    .todo-item.completed span { text-decoration: line-through; color: var(--text-secondary); }
+    .todo-item span { flex: 1; }
+    .todo-item .delete-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      padding: 0.25rem;
+      font-size: 1rem;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .todo-item:hover .delete-btn { opacity: 1; }
+
+    .todo-count { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem; }
+
+    /* Search */
+    .search-results {
+      margin-top: 0.75rem;
+      min-height: 80px;
+    }
+
+    .search-result-item {
+      padding: 0.4rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .search-result-item mark {
+      background: #fef08a;
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+
+    .search-status {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.5rem;
+    }
+
+    /* Login */
+    .login-form { display: flex; flex-direction: column; gap: 0.75rem; }
+    .login-form label { font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); }
+    .login-form .field { display: flex; flex-direction: column; gap: 0.25rem; }
+
+    .login-status {
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      display: none;
+    }
+    .login-status.success { display: block; background: #d1fae5; color: #065f46; }
+    .login-status.error { display: block; background: #fee2e2; color: #991b1b; }
+
+    .user-info {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      text-align: center;
+    }
+    .user-info.visible { display: flex; }
+
+    .user-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    /* API Data */
+    .api-data-list {
+      list-style: none;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .api-data-item {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+      animation: slideIn 0.3s ease;
+    }
+    .api-data-item .post-id {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-right: 0.5rem;
+    }
+
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-secondary);
+    }
+    .loading-spinner.visible { display: block; }
+
+    .loading-spinner::after {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    .error-message {
+      display: none;
+      padding: 0.75rem;
+      background: #fee2e2;
+      color: #991b1b;
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+    .error-message.visible { display: block; }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      top: 80px;
+      right: 1rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toast {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      color: white;
+      font-size: 0.875rem;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.3s ease;
+      min-width: 250px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast.info { background: var(--primary); }
+    .toast.success { background: var(--success); }
+    .toast.warning { background: var(--warning); color: #1a1a2e; }
+    .toast.error { background: var(--danger); }
+
+    .toast.removing {
+      animation: toastOut 0.3s ease forwards;
+    }
+
+    .toast .close-toast {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0;
+      margin-left: 0.5rem;
+      opacity: 0.7;
+    }
+    .toast .close-toast:hover { opacity: 1; }
+
+    /* Image Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .gallery-item {
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: var(--border);
+      position: relative;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .gallery-item img.loaded { opacity: 1; }
+
+    .gallery-item .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      font-size: 0.75rem;
+    }
+
+    /* Animations */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(100px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(100px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cypress Playground</h1>
+    <div class="header-actions">
+      <span id="login-indicator" style="font-size:0.8rem; color:var(--text-secondary);">Not logged in</span>
+      <button id="dark-mode-toggle" aria-label="Toggle dark mode">&#9789;</button>
+    </div>
+  </header>
+
+  <div id="toast-container"></div>
+
+  <main>
+    <!-- 1. Animated Counter -->
+    <section class="card" id="counter-section" aria-label="Counter">
+      <h2>Animated Counter <span class="badge">cy.clock</span></h2>
+      <div id="counter-display" data-testid="counter-value">0</div>
+      <div class="counter-controls">
+        <button class="btn-primary" id="counter-start">Start</button>
+        <button class="btn-ghost" id="counter-stop">Stop</button>
+        <button class="btn-ghost" id="counter-reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- 2. Todo List -->
+    <section class="card" id="todo-section" aria-label="Todo List">
+      <h2>Todo List <span class="badge">DOM</span></h2>
+      <div class="todo-input-row">
+        <input type="text" id="todo-input" placeholder="Add a new task..." aria-label="New todo">
+        <button class="btn-primary" id="todo-add">Add</button>
+      </div>
+      <ul class="todo-list" id="todo-list"></ul>
+      <div class="todo-count" id="todo-count"></div>
+    </section>
+
+    <!-- 3. Search with Debounce -->
+    <section class="card" id="search-section" aria-label="Search">
+      <h2>Search <span class="badge">Auto-wait</span></h2>
+      <input type="search" id="search-input" placeholder="Search items..." aria-label="Search items">
+      <div class="search-results" id="search-results"></div>
+      <div class="search-status" id="search-status"></div>
+    </section>
+
+    <!-- 4. Login Form -->
+    <section class="card" id="login-section" aria-label="Login">
+      <h2>Login <span class="badge">cy.session</span></h2>
+      <form class="login-form" id="login-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="user@example.com" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="password123" required>
+        </div>
+        <button type="submit" class="btn-primary" id="login-submit">Sign In</button>
+        <div class="login-status" id="login-status"></div>
+      </form>
+      <div class="user-info" id="user-info">
+        <div class="user-avatar" id="user-avatar"></div>
+        <div>
+          <strong id="user-name"></strong>
+          <div style="font-size:0.8rem; color:var(--text-secondary)" id="user-email-display"></div>
+        </div>
+        <button class="btn-ghost" id="logout-btn">Sign Out</button>
+      </div>
+    </section>
+
+    <!-- 5. API Data Loader -->
+    <section class="card" id="api-section" aria-label="API Data">
+      <h2>API Data <span class="badge">cy.intercept</span></h2>
+      <button class="btn-primary" id="api-load">Load Posts</button>
+      <div class="loading-spinner" id="api-spinner"><br>Loading...</div>
+      <div class="error-message" id="api-error"></div>
+      <ul class="api-data-list" id="api-data-list"></ul>
+    </section>
+
+    <!-- 6. Toast Notifications -->
+    <section class="card" id="toast-section" aria-label="Notifications">
+      <h2>Notifications <span class="badge">Transitions</span></h2>
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+        <button class="btn-primary" onclick="showToast('Action completed successfully!', 'success')">Success</button>
+        <button class="btn-ghost" onclick="showToast('Here is some info for you.', 'info')">Info</button>
+        <button style="background:var(--warning);color:#1a1a2e;" onclick="showToast('Please check your input.', 'warning')">Warning</button>
+        <button class="btn-danger" onclick="showToast('Something went wrong!', 'error')">Error</button>
+      </div>
+    </section>
+
+    <!-- 7. Dark Mode / a11y -->
+    <section class="card" id="accessibility-section" aria-label="Accessibility">
+      <h2>Accessibility <span class="badge">cypress-axe</span></h2>
+      <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+        Toggle dark mode using the moon button in the header. This section tests keyboard navigation and color contrast.
+      </p>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a href="#counter-section" class="btn-ghost" style="text-decoration:none;">Go to Counter</a>
+        <a href="#todo-section" class="btn-ghost" style="text-decoration:none;">Go to Todos</a>
+        <a href="#search-section" class="btn-ghost" style="text-decoration:none;">Go to Search</a>
+      </div>
+    </section>
+
+    <!-- 8. Image Gallery -->
+    <section class="card" id="gallery-section" aria-label="Image Gallery">
+      <h2>Gallery <span class="badge">Lazy Load</span></h2>
+      <div class="gallery-grid" id="gallery-grid" tabindex="0" role="region" aria-label="Image gallery grid"></div>
+    </section>
+  </main>
+
+  <script>
+    // ===================== COUNTER =====================
+    let counterValue = 0;
+    let counterInterval = null;
+    const counterDisplay = document.getElementById('counter-display');
+
+    document.getElementById('counter-start').addEventListener('click', () => {
+      if (counterInterval) return;
+      counterInterval = setInterval(() => {
+        counterValue++;
+        counterDisplay.textContent = counterValue;
+        console.log('Counter tick:', counterValue);
+      }, 1000);
+    });
+
+    document.getElementById('counter-stop').addEventListener('click', () => {
+      clearInterval(counterInterval);
+      counterInterval = null;
+    });
+
+    document.getElementById('counter-reset').addEventListener('click', () => {
+      clearInterval(counterInterval);
+      counterInterval = null;
+      counterValue = 0;
+      counterDisplay.textContent = '0';
+    });
+
+    // ===================== TODO =====================
+    let todos = [];
+
+    function renderTodos() {
+      const list = document.getElementById('todo-list');
+      list.innerHTML = '';
+      todos.forEach((todo, i) => {
+        const li = document.createElement('li');
+        li.className = 'todo-item' + (todo.completed ? ' completed' : '');
+        li.setAttribute('data-testid', 'todo-item');
+        li.innerHTML = `
+          <input type="checkbox" ${todo.completed ? 'checked' : ''} aria-label="Toggle ${todo.text}">
+          <span>${todo.text}</span>
+          <button class="delete-btn" aria-label="Delete ${todo.text}">&times;</button>
+        `;
+        li.querySelector('input[type="checkbox"]').addEventListener('change', () => {
+          todos[i].completed = !todos[i].completed;
+          renderTodos();
+          console.log('Todo toggled:', todo.text, todos[i].completed);
+        });
+        li.querySelector('.delete-btn').addEventListener('click', () => {
+          if (window.confirm(`Delete "${todo.text}"?`)) {
+            todos.splice(i, 1);
+            renderTodos();
+            showToast(`Deleted "${todo.text}"`, 'info');
+            console.log('Todo deleted:', todo.text);
+          }
+        });
+        list.appendChild(li);
+      });
+
+      const active = todos.filter(t => !t.completed).length;
+      document.getElementById('todo-count').textContent =
+        todos.length ? `${active} active, ${todos.length - active} completed` : '';
+    }
+
+    document.getElementById('todo-add').addEventListener('click', addTodo);
+    document.getElementById('todo-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTodo();
+    });
+
+    function addTodo() {
+      const input = document.getElementById('todo-input');
+      const text = input.value.trim();
+      if (!text) return;
+      todos.push({ text, completed: false });
+      input.value = '';
+      renderTodos();
+      showToast(`Added "${text}"`, 'success');
+      console.log('Todo added:', text);
+    }
+
+    // ===================== SEARCH =====================
+    const searchItems = [
+      'JavaScript fundamentals',
+      'TypeScript generics',
+      'React hooks deep dive',
+      'Vue 3 composition API',
+      'Svelte reactive declarations',
+      'Node.js streams',
+      'Deno runtime',
+      'CSS Grid layout',
+      'Flexbox patterns',
+      'Web Components',
+      'Service Workers',
+      'WebAssembly basics',
+      'GraphQL queries',
+      'REST API design',
+      'Docker containers',
+      'Kubernetes orchestration',
+      'CI/CD pipelines',
+      'Testing strategies',
+      'Cypress end-to-end',
+      'Performance optimization',
+    ];
+
+    let searchTimeout = null;
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+    const searchStatus = document.getElementById('search-status');
+
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimeout);
+      const query = searchInput.value.trim();
+      if (!query) {
+        searchResults.innerHTML = '';
+        searchStatus.textContent = '';
+        return;
+      }
+      searchStatus.textContent = 'Searching...';
+      searchTimeout = setTimeout(() => {
+        const filtered = searchItems.filter(item =>
+          item.toLowerCase().includes(query.toLowerCase())
+        );
+        searchResults.innerHTML = filtered.map(item => {
+          const highlighted = item.replace(
+            new RegExp(`(${query})`, 'gi'),
+            '<mark>$1</mark>'
+          );
+          return `<div class="search-result-item" data-testid="search-result">${highlighted}</div>`;
+        }).join('');
+        searchStatus.textContent = `${filtered.length} result${filtered.length !== 1 ? 's' : ''} found`;
+        console.log('Search:', query, '→', filtered.length, 'results');
+      }, 300);
+    });
+
+    // ===================== LOGIN =====================
+    const loginForm = document.getElementById('login-form');
+    const loginStatus = document.getElementById('login-status');
+    const userInfo = document.getElementById('user-info');
+    const loginIndicator = document.getElementById('login-indicator');
+
+    function setLoggedIn(email) {
+      localStorage.setItem('session', JSON.stringify({ email, token: 'fake-jwt-token-123' }));
+      loginForm.style.display = 'none';
+      userInfo.classList.add('visible');
+      const name = email.split('@')[0];
+      document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('user-name').textContent = name;
+      document.getElementById('user-email-display').textContent = email;
+      loginIndicator.textContent = `Logged in as ${name}`;
+      loginIndicator.style.color = 'var(--success)';
+    }
+
+    function setLoggedOut() {
+      localStorage.removeItem('session');
+      loginForm.style.display = 'flex';
+      userInfo.classList.remove('visible');
+      loginStatus.className = 'login-status';
+      loginStatus.textContent = '';
+      document.getElementById('login-email').value = '';
+      document.getElementById('login-password').value = '';
+      loginIndicator.textContent = 'Not logged in';
+      loginIndicator.style.color = 'var(--text-secondary)';
+    }
+
+    // Restore session on load
+    const existingSession = localStorage.getItem('session');
+    if (existingSession) {
+      try {
+        const { email } = JSON.parse(existingSession);
+        setLoggedIn(email);
+      } catch (e) { /* ignore */ }
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+
+      // Simulated auth check
+      if (email && password === 'password123') {
+        loginStatus.className = 'login-status success';
+        loginStatus.textContent = 'Login successful! Redirecting...';
+        console.log('Login success:', email);
+        setTimeout(() => {
+          setLoggedIn(email);
+          showToast(`Welcome back, ${email.split('@')[0]}!`, 'success');
+        }, 500);
+      } else {
+        loginStatus.className = 'login-status error';
+        loginStatus.textContent = 'Invalid credentials. Use password: password123';
+        console.log('Login failed:', email);
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      setLoggedOut();
+      showToast('You have been signed out.', 'info');
+      console.log('Logged out');
+    });
+
+    // ===================== API DATA =====================
+    document.getElementById('api-load').addEventListener('click', async () => {
+      const spinner = document.getElementById('api-spinner');
+      const errorEl = document.getElementById('api-error');
+      const list = document.getElementById('api-data-list');
+
+      spinner.classList.add('visible');
+      errorEl.classList.remove('visible');
+      list.innerHTML = '';
+
+      try {
+        const response = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=10');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const posts = await response.json();
+        spinner.classList.remove('visible');
+        list.innerHTML = posts.map(post =>
+          `<li class="api-data-item" data-testid="api-post">
+            <span class="post-id">#${post.id}</span>
+            ${post.title}
+          </li>`
+        ).join('');
+        console.log('API loaded:', posts.length, 'posts');
+      } catch (err) {
+        spinner.classList.remove('visible');
+        errorEl.textContent = `Failed to load: ${err.message}`;
+        errorEl.classList.add('visible');
+        console.error('API error:', err.message);
+      }
+    });
+
+    // ===================== TOASTS =====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.setAttribute('data-testid', 'toast');
+      toast.innerHTML = `
+        <span>${message}</span>
+        <button class="close-toast" aria-label="Close notification">&times;</button>
+      `;
+      container.appendChild(toast);
+
+      const closeBtn = toast.querySelector('.close-toast');
+      const dismiss = () => {
+        toast.classList.add('removing');
+        setTimeout(() => toast.remove(), 300);
+      };
+      closeBtn.addEventListener('click', dismiss);
+
+      // Auto-dismiss after 3 seconds
+      setTimeout(dismiss, 3000);
+      console.log('Toast:', type, message);
+    }
+
+    // ===================== DARK MODE =====================
+    const darkToggle = document.getElementById('dark-mode-toggle');
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      darkToggle.textContent = '\u2600';
+    }
+
+    darkToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        darkToggle.textContent = '\u263D';
+        localStorage.setItem('theme', 'light');
+        console.log('Theme: light');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        darkToggle.textContent = '\u2600';
+        localStorage.setItem('theme', 'dark');
+        console.log('Theme: dark');
+      }
+    });
+
+    // ===================== IMAGE GALLERY =====================
+    const gallery = document.getElementById('gallery-grid');
+    const imageIds = [1, 2, 3, 4, 5, 6, 7, 8];
+    imageIds.forEach(id => {
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.innerHTML = `
+        <div class="placeholder">Loading...</div>
+        <img data-src="https://picsum.photos/seed/${id}/300/300"
+             alt="Gallery image ${id}"
+             data-testid="gallery-image">
+      `;
+      gallery.appendChild(item);
+    });
+
+    // Lazy load images with IntersectionObserver
+    const lazyImages = document.querySelectorAll('.gallery-item img[data-src]');
+    const imageObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const img = entry.target;
+          img.src = img.dataset.src;
+          img.onload = () => {
+            img.classList.add('loaded');
+            img.previousElementSibling.style.display = 'none';
+          };
+          imageObserver.unobserve(img);
+        }
+      });
+    }, { rootMargin: '50px' });
+
+    lazyImages.forEach(img => imageObserver.observe(img));
+  </script>
+</body>
+</html>
