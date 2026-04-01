@@ -1,5 +1,8 @@
 # Cypress Playground
 
+![Demo](demo.gif)
+
+
 An interactive learning playground for exploring **Cypress 15.x** features hands-on. A single-page mini-app with animations, timers, API calls, and 8 spec files demonstrating modern Cypress capabilities.
 
 **38 tests. 8 specs. All passing.**
